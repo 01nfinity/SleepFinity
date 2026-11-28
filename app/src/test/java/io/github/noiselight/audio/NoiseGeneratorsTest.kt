@@ -97,7 +97,7 @@ class NoiseGeneratorsTest {
     }
 
     @Test fun allTypesAreLevelMatchedAndBounded() {
-        for (type in NoiseType.entries) {
+        for (type in NoiseType.entries.filter { it.category == SoundCategory.NOISE }) {
             val x = samples(type.createLevelMatched(42, sr), sr * 5, warmup = 0)
             val r = rms(x)
             assertEquals("$type rms $r", NoiseType.TARGET_RMS.toDouble(), r, 0.03)

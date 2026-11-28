@@ -99,7 +99,7 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(112.dp)) {
                 SmallTile(onSounds, Modifier.weight(1f)) {
                     Icon(Icons.Filled.MusicNote, contentDescription = null, modifier = Modifier.size(32.dp))
-                    Text("${player.type.label} noise", style = MaterialTheme.typography.labelLarge)
+                    Text(player.type.title, style = MaterialTheme.typography.labelLarge)
                 }
                 SmallTile(onToggleSound, Modifier.weight(1f), highlighted = player.playing) {
                     Icon(

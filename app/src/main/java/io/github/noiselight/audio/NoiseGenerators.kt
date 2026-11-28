@@ -113,6 +113,23 @@ class Biquad private constructor(
 ) {
     private var z1 = 0f
     private var z2 = 0f
+    private var kind = 'n'
+    private var q = 0.707
+
+    /**
+     * Same filter type at a new frequency, keeping the internal state so the
+     * change is click-free. Used to sweep filters slowly (waves, babbling water).
+     */
+    fun retuned(sr: Int, f: Double, q: Double = this.q): Biquad {
+        val next = when (kind) {
+            'l' -> lowPass(sr, f, q)
+            'h' -> highPass(sr, f, q)
+            'b' -> bandPass(sr, f, q)
+            else -> error("retune not supported for this filter")
+        }
+        next.z1 = z1; next.z2 = z2
+        return next
+    }
 
     fun process(x: Float): Float {
         val y = b0 * x + z1
@@ -130,12 +147,17 @@ class Biquad private constructor(
 
         fun lowPass(sr: Int, f: Double, q: Double): Biquad {
             val w = w0(sr, f); val c = kotlin.math.cos(w); val alpha = sin(w) / (2 * q)
-            return make((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha)
+            return make((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha).also { it.kind = 'l'; it.q = q }
+        }
+
+        fun highPass(sr: Int, f: Double, q: Double): Biquad {
+            val w = w0(sr, f); val c = kotlin.math.cos(w); val alpha = sin(w) / (2 * q)
+            return make((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alpha, -2 * c, 1 - alpha).also { it.kind = 'h'; it.q = q }
         }
 
         fun bandPass(sr: Int, f: Double, q: Double): Biquad {
             val w = w0(sr, f); val c = kotlin.math.cos(w); val alpha = sin(w) / (2 * q)
-            return make(alpha, 0.0, -alpha, 1 + alpha, -2 * c, 1 - alpha)
+            return make(alpha, 0.0, -alpha, 1 + alpha, -2 * c, 1 - alpha).also { it.kind = 'b'; it.q = q }
         }
 
         fun peaking(sr: Int, f: Double, q: Double, gainDb: Double): Biquad {

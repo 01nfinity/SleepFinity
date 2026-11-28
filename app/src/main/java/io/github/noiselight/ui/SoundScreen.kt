@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.Thunderstorm
+import androidx.compose.material.icons.filled.Umbrella
+import androidx.compose.material.icons.filled.Forest
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Landscape
@@ -52,16 +60,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.noiselight.audio.NoiseType
+import io.github.noiselight.audio.SoundCategory
 import io.github.noiselight.service.PlayerState
 
 private val NoiseType.icon: ImageVector
     get() = when (this) {
         NoiseType.WHITE -> Icons.Filled.GraphicEq
-        NoiseType.PINK -> Icons.Filled.Waves
+        NoiseType.PINK -> Icons.Filled.Equalizer
         NoiseType.BROWN -> Icons.Filled.Landscape
         NoiseType.GREEN -> Icons.Filled.Park
         NoiseType.GREY -> Icons.Filled.Cloud
         NoiseType.FAN -> Icons.Filled.Air
+        NoiseType.LIGHT_RAIN -> Icons.Filled.WaterDrop
+        NoiseType.HEAVY_RAIN -> Icons.Filled.Umbrella
+        NoiseType.THUNDERSTORM -> Icons.Filled.Thunderstorm
+        NoiseType.OCEAN -> Icons.Filled.Waves
+        NoiseType.STREAM -> Icons.Filled.Forest
+        NoiseType.CRICKETS -> Icons.Filled.Grass
+        NoiseType.HEARTBEAT -> Icons.Filled.MonitorHeart
     }
 
 private val NoiseType.swatch: Color
@@ -72,6 +88,13 @@ private val NoiseType.swatch: Color
         NoiseType.GREEN -> Color(0xFF81C784)
         NoiseType.GREY -> Color(0xFF9E9E9E)
         NoiseType.FAN -> Color(0xFF90CAF9)
+        NoiseType.LIGHT_RAIN -> Color(0xFF80DEEA)
+        NoiseType.HEAVY_RAIN -> Color(0xFF4FC3F7)
+        NoiseType.THUNDERSTORM -> Color(0xFF7986CB)
+        NoiseType.OCEAN -> Color(0xFF26A69A)
+        NoiseType.STREAM -> Color(0xFF4DB6AC)
+        NoiseType.CRICKETS -> Color(0xFFAED581)
+        NoiseType.HEARTBEAT -> Color(0xFFE57373)
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,8 +136,18 @@ fun SoundScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                items(NoiseType.entries) { type ->
-                    NoiseTile(type, selected = type == state.type, playing = state.playing) { onSelect(type) }
+                SoundCategory.entries.forEach { category ->
+                    item(span = { GridItemSpan(maxLineSpan) }, key = category) {
+                        Text(
+                            category.label,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    items(NoiseType.entries.filter { it.category == category }, key = { it }) { type ->
+                        NoiseTile(type, selected = type == state.type, playing = state.playing) { onSelect(type) }
+                    }
                 }
             }
             Row(

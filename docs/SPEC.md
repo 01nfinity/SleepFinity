@@ -12,7 +12,7 @@ NoiseLight is a free, ad-free night light and sound machine for Android. This sp
 | Scenes | Full-screen looping photo/video (e.g. moonlit lake) | Procedural/shader animations (no photo loop seams, tiny APK) |
 | Clock | Toggle; analog or digital; AM/PM or 24h; shown near top of light | Same, plus size and opacity options, and slow position drift to avoid OLED burn-in |
 | Sleep timer | Toggle; 30 min / 1 h / 2 h / 4 h / 8 h | Same presets + custom; **fades out** sound and light over the last minutes |
-| Sounds | White, brown, light rain, heavy rain, thunderstorm, heartbeat; ocean and forest stream are $0.99 each | All free; see §3 |
+| Sounds | White, brown, light rain, heavy rain, thunderstorm, heartbeat; ocean and forest stream are $0.99 each | All free and synthesized; see §3 |
 | Sound on/off | Speaker button on the home screen | Same, plus a volume slider |
 | On-light controls | Tap shows only a close (X) button; swipe does nothing | Swipe up/down = brightness, tap = control overlay (sound, timer, close) |
 | App theme | Dark only | System / Light / Dark setting |
@@ -36,12 +36,19 @@ NoiseLight is a free, ad-free night light and sound machine for Android. This sp
 - Grey noise (white shaped by an inverse equal-loudness curve)
 - Fan (brown noise + slow low-frequency modulation)
 
-**Recorded (CC0 sources, crossfaded loops):**
-- Light rain, heavy rain, thunderstorm, ocean waves, stream, crickets, heartbeat
+**Nature sounds, also synthesized in real time (decided 2026-11-28 instead of recordings):**
+- Light rain, heavy rain: filtered hiss plus individually generated raindrops
+- Thunderstorm: heavy rain plus randomly timed rolling thunder, sometimes with a close crack
+- Ocean waves: two overlapping, randomly sized waves that swell, break and wash out
+- Stream: wandering water resonances plus bubbles
+- Crickets: four crickets at different pitches and tempos over a quiet night bed
+- Heartbeat: a calm "lub-dub" at 56–66 bpm that drifts slowly, with a soft whoosh
+
+No audio files are bundled, so nothing can loop and there is no licensing to track.
 
 Engine requirements:
 - Generator runs on a dedicated audio thread (`AudioTrack`, float PCM, 48 kHz) inside a foreground `MediaSessionService`, so playback survives screen-off and Doze.
-- Recorded loops: two voices; the next pass starts at a loop point picked on a zero crossing, with a 2–4 s equal-power crossfade. Loop length is randomized slightly so long-period patterns don't build up.
+- New sounds are built and loudness-calibrated on a background thread, then crossfaded in, so slow-to-calibrate sounds (ocean) never cause dropouts.
 - Sound changes and start/stop always ramp (≥250 ms) and never click.
 - Sleep-timer fade: sound and brightness fade together (default 2 min, configurable), then playback stops and the light closes.
 
@@ -60,5 +67,5 @@ Engine requirements:
 2. ✅ Home + light screen with solid color, color cycle, digital/analog clock.
 3. ✅ Gestures (swipe-to-dim, tap overlay) + sleep timer with fade.
 4. ✅ Scenes (moon, candle, stars, water) as animations.
-5. Recorded sounds with crossfade looping.
+5. ✅ Nature sounds (rain, thunder, ocean, stream, crickets, heartbeat), synthesized live.
 6. Settings screen polish, icon, F-Droid / GitHub Releases.

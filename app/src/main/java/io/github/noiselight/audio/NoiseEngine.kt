@@ -33,30 +33,43 @@ class NoiseEngine(private val sampleRate: Int = 48_000) {
     private val thread = AtomicReference<Thread?>(null)
     @Volatile private var running = false
     @Volatile private var exiting = false
-    @Volatile private var seed = System.nanoTime()
+    private val seed = java.util.concurrent.atomic.AtomicLong(System.nanoTime())
+
+    /** Builds (and level-calibrates) generators off both the UI and audio threads. */
+    private val builder = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "NoiseEngine-builder").apply { isDaemon = true }
+    }
+    private val latestRequest = java.util.concurrent.atomic.AtomicInteger(0)
 
     val isRunning: Boolean get() = running
 
     /** Start (or keep) playing [type] at [volume] (0..1). */
     fun play(type: NoiseType, volume: Float) {
-        val gen = newGenerator(type)
         if (exiting) thread.get()?.join(1000)
         if (running) {
             commands += Command.Resume
-            commands += Command.SetType(gen)
             commands += Command.SetVolume(volume)
+            setType(type)
             return
         }
         commands.clear()
+        latestRequest.incrementAndGet()
         exiting = false
         running = true
-        val t = Thread({ runLoop(gen, volume) }, "NoiseEngine").apply { isDaemon = true }
+        val t = Thread({ runLoop(type, volume) }, "NoiseEngine").apply { isDaemon = true }
         thread.set(t)
         t.start()
     }
 
+    /** Crossfade to [type]. The new sound is prepared in the background, then swapped in. */
     fun setType(type: NoiseType) {
-        if (running) commands += Command.SetType(newGenerator(type))
+        if (!running) return
+        val request = latestRequest.incrementAndGet()
+        builder.execute {
+            val gen = newGenerator(type)
+            // Drop it if a newer choice was made meanwhile (e.g. tapping through sounds quickly).
+            if (running && request == latestRequest.get()) commands += Command.SetType(gen)
+        }
     }
 
     fun setVolume(volume: Float) {
@@ -74,8 +87,8 @@ class NoiseEngine(private val sampleRate: Int = 48_000) {
     }
 
     private fun newGenerator(type: NoiseType): NoiseGenerator {
-        seed = seed * 6364136223846793005L + 1442695040888963407L
-        return type.createLevelMatched(seed, sampleRate)
+        val s = seed.updateAndGet { it * 6364136223846793005L + 1442695040888963407L }
+        return type.createLevelMatched(s, sampleRate)
     }
 
     /** Perceptual volume curve: slider position -> amplitude. */
@@ -84,7 +97,9 @@ class NoiseEngine(private val sampleRate: Int = 48_000) {
         return v * v
     }
 
-    private fun runLoop(initial: NoiseGenerator, initialVolume: Float) {
+    private fun runLoop(initialType: NoiseType, initialVolume: Float) {
+        // Prepare the first sound before the track starts, so calibration can't cause a dropout.
+        val initial = newGenerator(initialType)
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val framesPerBuffer = sampleRate / 50 // 20 ms
         val minBytes = AudioTrack.getMinBufferSize(

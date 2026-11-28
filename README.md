@@ -2,7 +2,7 @@
 
 A free, open-source night light and sound machine for Android. No ads, no tracking, no in-app purchases.
 
-## Features (planned)
+## Features
 
 **Night light**
 - Solid color, slow color cycling (adjustable speed), and animated scenes (moonlight, candle, stars, water)
@@ -10,8 +10,9 @@ A free, open-source night light and sound machine for Android. No ads, no tracki
 - Digital or analog clock overlay
 
 **Sound machine**
-- White, pink, brown, green and grey noise, **synthesized in real time**, so there's no loop to hear
-- Recorded ambient sounds (rain, thunderstorm, ocean, fan, heartbeat, crickets…) with crossfaded loops
+- White, pink, brown, green and grey noise and a fan
+- Light rain, heavy rain, thunderstorm, ocean waves, stream, crickets and heartbeat
+- **Every sound is synthesized in real time**, so there's no loop to hear, and no audio files in the app
 - Keeps playing in the background with the screen off
 
 **Sleep timer**
@@ -19,7 +20,13 @@ A free, open-source night light and sound machine for Android. No ads, no tracki
 
 ## Why synthesized noise?
 
-Most sound-machine apps play a short recording of white noise on repeat, and the ear picks up the repeat. NoiseLight generates noise from a random-number generator on the fly, so it never repeats.
+Most sound-machine apps play a short recording on repeat, and the ear picks up the repeat. NoiseLight generates every sound on the fly from a random-number generator: noise colors are shaped with filters, and nature sounds are built from randomly timed events (each raindrop, wave, thunder roll, chirp and heartbeat is unique). Nothing ever repeats.
+
+To listen on a computer, render 30-second WAVs of every sound:
+
+```bash
+RENDER_SAMPLES_DIR=/tmp/noiselight ./gradlew testDebugUnitTest --tests '*RenderSamples*' --rerun
+```
 
 ## Building
 

@@ -120,7 +120,7 @@ class PlaybackService : Service() {
         val type = player.state.value.type
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notification_title, type.label))
+            .setContentTitle(getString(R.string.notification_title, type.title.lowercase()))
             .setContentText(getString(R.string.notification_text))
             .setContentIntent(open)
             .addAction(0, getString(R.string.stop), stop)
