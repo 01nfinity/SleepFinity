@@ -65,4 +65,4 @@ Engine requirements:
 3. ✅ Gestures (swipe-to-dim, tap overlay) + sleep timer with fade.
 4. ✅ Scenes (moon, candle, stars, water) as animations.
 5. ✅ Nature sounds (rain, thunder, ocean, stream, crickets, heartbeat) from CC0 recordings, never looped end to end.
-6. Settings screen polish, icon, F-Droid / GitHub Releases.
+6. ✅ Settings polish, light-screen volume, SleepFinity rename and icon, tablet/foldable layouts, signed v1.0.0 on GitHub Releases. (F-Droid: later.)

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="160" alt="SleepFinity icon"></p>
+
 # SleepFinity
 
 A free, open-source night light and sound machine for Android. No ads, no tracking, no in-app purchases.
@@ -31,6 +33,16 @@ To listen on a computer, render 90-second WAVs (needs ffmpeg for the recordings)
 RENDER_SAMPLES_DIR=/tmp/sleepfinity ./gradlew testDebugUnitTest --tests '*RenderSamples*' --rerun
 ```
 
+## Install
+
+Download the latest `SleepFinity-x.y.z.apk` from [Releases](https://github.com/01nfinity/SleepFinity/releases) and open it on your Android phone or tablet (Android 8.0 or newer). You may need to allow installing apps from your browser or file manager.
+
+Release APKs are signed with this certificate (SHA-256), so you can check a download is genuine:
+
+```
+AA:23:1A:49:00:14:EC:71:14:17:76:68:CE:D0:EA:12:FC:DF:FD:4D:42:97:14:79:DD:36:C5:53:D8:E8:88:66
+```
+
 ## Building
 
 Requires JDK 17 and the Android SDK (API 35).
@@ -38,6 +50,8 @@ Requires JDK 17 and the Android SDK (API 35).
 ```bash
 ./gradlew assembleDebug
 ```
+
+Signed release builds read their key from `~/.android-keys/sleepfinity.properties` (never committed). Without it, `./gradlew assembleRelease` produces an unsigned APK.
 
 Run the unit tests with `./gradlew testDebugUnitTest`.
 

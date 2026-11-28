@@ -70,7 +70,7 @@ private val SoundCredits = listOf(
     Credit("Heartbeat", "Heartbeats 61", "patobottos", "https://freesound.org/s/369017/"),
 )
 
-private const val SOURCE_URL = "https://github.com/01nfinity/NoiseLight"
+private const val SOURCE_URL = "https://github.com/01nfinity/SleepFinity"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
