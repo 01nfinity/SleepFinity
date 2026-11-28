@@ -1,4 +1,4 @@
-# NoiseLight
+# SleepFinity
 
 A free, open-source night light and sound machine for Android. No ads, no tracking, no in-app purchases.
 
@@ -28,7 +28,7 @@ Most sound-machine apps play a short recording on repeat, and the ear picks up t
 To listen on a computer, render 90-second WAVs (needs ffmpeg for the recordings) of every sound:
 
 ```bash
-RENDER_SAMPLES_DIR=/tmp/noiselight ./gradlew testDebugUnitTest --tests '*RenderSamples*' --rerun
+RENDER_SAMPLES_DIR=/tmp/sleepfinity ./gradlew testDebugUnitTest --tests '*RenderSamples*' --rerun
 ```
 
 ## Building
@@ -44,9 +44,9 @@ Run the unit tests with `./gradlew testDebugUnitTest`.
 To try the sleep-timer fade without waiting, debug builds accept a short timer from adb (here 30 s, fading over the last 12 s):
 
 ```bash
-adb shell am start -n io.github.noiselight/.MainActivity --ei debug_timer_sec 30 --ei debug_fade_sec 12
+adb shell am start -n io.github.sleepfinity/.MainActivity --ei debug_timer_sec 30 --ei debug_fade_sec 12
 ```
 
 ## License
 
-[GPL-3.0](LICENSE). You're free to use, study, change and share NoiseLight. Anything you distribute that's based on it must also be GPL-3.0 and include its source.
+[GPL-3.0](LICENSE). You're free to use, study, change and share SleepFinity. Anything you distribute that's based on it must also be GPL-3.0 and include its source.

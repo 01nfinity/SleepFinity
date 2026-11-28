@@ -1,8 +1,8 @@
 <resources>
-    <style name="Theme.NoiseLight" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.SleepFinity" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_bg</item>
     </style>
-    <style name="Theme.NoiseLight.Light">
+    <style name="Theme.SleepFinity.Light">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET permission: NoiseLight never goes online. -->
+    <!-- No INTERNET permission: SleepFinity never goes online. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".NoiseLightApp"
+        android:name=".SleepFinityApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.NoiseLight">
+        android:theme="@style/Theme.SleepFinity">
 
         <activity
             android:name=".MainActivity"
@@ -29,7 +29,7 @@
             android:name=".light.LightActivity"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.NoiseLight.Light" />
+            android:theme="@style/Theme.SleepFinity.Light" />
 
         <service
             android:name=".service.PlaybackService"

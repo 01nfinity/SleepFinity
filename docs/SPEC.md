@@ -1,10 +1,10 @@
-# NoiseLight — Feature Spec (v1)
+# SleepFinity — Feature Spec (v1)
 
-NoiseLight is a free, ad-free night light and sound machine for Android. This spec is based on a hands-on review of an existing night-light app, plus improvements. Nothing (art, sounds, names) is copied from that app. All assets are original or CC0.
+SleepFinity is a free, ad-free night light and sound machine for Android. This spec is based on a hands-on review of an existing night-light app, plus improvements. Nothing (art, sounds, names) is copied from that app. All assets are original or CC0.
 
 ## 1. Original app: what was observed (2026-11-28)
 
-| Area | Behavior in the original | NoiseLight |
+| Area | Behavior in the original | SleepFinity |
 |---|---|---|
 | Light modes | 6 tiles: color cycle, single color, moon, candle, stars, water | Same 6, with original art |
 | Single color | Color picker: saturation/value square, hue slider, RGB/HEX entry | Same, plus saved favorites |
@@ -52,7 +52,7 @@ Engine requirements:
 ## 4. Non-functional requirements
 
 - minSdk 26, targetSdk 35. Kotlin, Jetpack Compose, Material 3.
-- **Light and dark mode** for the app UI (home, sound picker, settings): a Theme setting with *System* (default), *Light*, *Dark*. Material You dynamic color on Android 12+, with a fixed NoiseLight palette as fallback. The full-screen light itself is unaffected (it always shows the chosen color/scene).
+- **Light and dark mode** for the app UI (home, sound picker, settings): a Theme setting with *System* (default), *Light*, *Dark*. Material You dynamic color on Android 12+, with a fixed SleepFinity palette as fallback. The full-screen light itself is unaffected (it always shows the chosen color/scene).
 - No `INTERNET` permission.
 - Settings persisted with DataStore.
 - Battery: light screen at low brightness; no wake locks beyond the screen-on flag and the media service.

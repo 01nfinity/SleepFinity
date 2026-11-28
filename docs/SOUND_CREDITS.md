@@ -1,6 +1,6 @@
 # Sound credits
 
-NoiseLight's nature sounds are field recordings dedicated to the public domain under
+SleepFinity's nature sounds are field recordings dedicated to the public domain under
 [Creative Commons 0 (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/).
 CC0 doesn't require attribution, but these recordists deserve it. Thank you!
 

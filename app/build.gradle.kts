@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "io.github.noiselight"
+    namespace = "io.github.sleepfinity"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.noiselight"
+        applicationId = "io.github.sleepfinity"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 100
+        versionName = "1.0.0"
     }
 
     buildTypes {
