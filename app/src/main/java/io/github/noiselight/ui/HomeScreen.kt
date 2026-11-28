@@ -22,7 +22,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Water
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
@@ -72,33 +76,22 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text("Light", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModeTile(
-                    label = "Color cycle",
-                    selected = settings.lightMode == LightMode.CYCLE,
-                    onClick = { onLightMode(LightMode.CYCLE) },
-                    modifier = Modifier.weight(1f),
-                ) { CycleDots(Modifier.size(56.dp)) }
-                ModeTile(
-                    label = "Single color",
-                    selected = settings.lightMode == LightMode.SOLID,
-                    onClick = { onLightMode(LightMode.SOLID); onPickColor() },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Box(contentAlignment = Alignment.BottomEnd) {
-                        Icon(Icons.Filled.Palette, contentDescription = null, modifier = Modifier.size(56.dp))
-                        Box(
-                            Modifier.size(22.dp).clip(CircleShape).background(Color(settings.solidColor))
-                                .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                        )
+            val modes = LightMode.entries
+            modes.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { mode ->
+                        ModeTile(
+                            label = mode.label,
+                            selected = settings.lightMode == mode,
+                            onClick = {
+                                onLightMode(mode)
+                                if (mode == LightMode.SOLID) onPickColor()
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { ModeIcon(mode, settings.solidColor) }
                     }
                 }
             }
-            Text(
-                "Moon, candle, stars and water scenes are coming soon.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
 
             TurnOnButton(settings, onTurnOn)
 
@@ -140,7 +133,7 @@ private fun ModeTile(
             contentColor = if (selected) c.onPrimaryContainer else c.onSurface,
         ),
         border = if (selected) BorderStroke(2.dp, c.primary) else null,
-        modifier = modifier.height(140.dp).semantics { this.selected = selected },
+        modifier = modifier.height(116.dp).semantics { this.selected = selected },
     ) {
         Column(
             Modifier.fillMaxSize().padding(12.dp),
@@ -182,10 +175,15 @@ private fun TurnOnButton(settings: Settings, onClick: () -> Unit) {
     val brush = when (settings.lightMode) {
         LightMode.CYCLE -> Brush.horizontalGradient(Rainbow)
         LightMode.SOLID -> Brush.linearGradient(listOf(Color(settings.solidColor), Color(settings.solidColor)))
+        LightMode.MOON -> Brush.verticalGradient(listOf(Color(0xFF111C44), Color(0xFF2E3A70)))
+        LightMode.CANDLE -> Brush.radialGradient(listOf(Color(0xFFB0602A), Color(0xFF3A1C08)))
+        LightMode.STARS -> Brush.verticalGradient(listOf(Color(0xFF02030A), Color(0xFF1B2250)))
+        LightMode.WATER -> Brush.verticalGradient(listOf(Color(0xFF1A3656), Color(0xFF081928)))
     }
     val iconColor = when (settings.lightMode) {
         LightMode.CYCLE -> Color.White
         LightMode.SOLID -> Color(LightMath.clockColorFor(settings.solidColor)).copy(alpha = 1f)
+        else -> Color.White
     }
     Card(
         onClick = onClick,
@@ -199,6 +197,25 @@ private fun TurnOnButton(settings: Settings, onClick: () -> Unit) {
                 Text("Turn on light", color = iconColor, style = MaterialTheme.typography.headlineSmall)
             }
         }
+    }
+}
+
+@Composable
+private fun ModeIcon(mode: LightMode, solidColor: Int) {
+    val size = Modifier.size(48.dp)
+    when (mode) {
+        LightMode.CYCLE -> CycleDots(size)
+        LightMode.SOLID -> Box(contentAlignment = Alignment.BottomEnd) {
+            Icon(Icons.Filled.Palette, contentDescription = null, modifier = size)
+            Box(
+                Modifier.size(20.dp).clip(CircleShape).background(Color(solidColor))
+                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
+            )
+        }
+        LightMode.MOON -> Icon(Icons.Filled.NightsStay, contentDescription = null, modifier = size, tint = Color(0xFFD4A93C))
+        LightMode.CANDLE -> Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, modifier = size, tint = Color(0xFFFF9A3C))
+        LightMode.STARS -> Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = size, tint = Color(0xFF9FB4FF))
+        LightMode.WATER -> Icon(Icons.Filled.Water, contentDescription = null, modifier = size, tint = Color(0xFF5BA4C8))
     }
 }
 

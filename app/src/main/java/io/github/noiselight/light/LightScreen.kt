@@ -154,6 +154,16 @@ fun LightScreen(
             }
             .semantics { contentDescription = "Night light. Swipe up or down to change brightness. Tap for controls." },
     ) {
+        if (settings.lightMode.isScene) {
+            val sceneTime by rememberSceneTime()
+            Scene(settings.lightMode, sceneTime, Modifier.fillMaxSize())
+            // Dimming (swipe level and sleep-timer fade) as a black veil over the scene.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Color.Black.copy(alpha = 1f - LightMath.colorScale(level, fade)),
+                ),
+            )
+        }
         if (settings.clockEnabled) {
             val (dx, dy) = LightMath.burnInOffsetDp(time.hour * 60 + time.minute)
             val scale = settings.clockSize.scale
@@ -306,6 +316,7 @@ private fun baseLightColor(settings: Settings): Int = when (settings.lightMode) 
         }
         LightMath.cycleColor(phase)
     }
+    else -> SceneMath.representativeColor(settings.lightMode)
 }
 
 private fun Color.toArgbInt(): Int = LightMath.argb(

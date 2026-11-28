@@ -15,7 +15,14 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 
-enum class LightMode(val label: String) { CYCLE("Color cycle"), SOLID("Single color") }
+enum class LightMode(val label: String, val isScene: Boolean = false) {
+    CYCLE("Color cycle"),
+    SOLID("Single color"),
+    MOON("Moon", isScene = true),
+    CANDLE("Candle", isScene = true),
+    STARS("Stars", isScene = true),
+    WATER("Water", isScene = true),
+}
 
 enum class ClockStyle(val label: String) { DIGITAL("Digital"), ANALOG("Analog") }
 
