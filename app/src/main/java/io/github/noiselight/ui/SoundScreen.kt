@@ -20,23 +20,19 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Landscape
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,10 +43,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.noiselight.audio.NoiseType
-import io.github.noiselight.data.ThemeMode
 import io.github.noiselight.service.PlayerState
 
 private val NoiseType.icon: ImageVector
@@ -83,29 +74,25 @@ private val NoiseType.swatch: Color
         NoiseType.FAN -> Color(0xFF90CAF9)
     }
 
-private val ThemeMode.icon: ImageVector
-    get() = when (this) {
-        ThemeMode.SYSTEM -> Icons.Filled.BrightnessAuto
-        ThemeMode.LIGHT -> Icons.Filled.LightMode
-        ThemeMode.DARK -> Icons.Filled.DarkMode
-    }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SoundScreen(
     state: PlayerState,
-    themeMode: ThemeMode,
     onSelect: (NoiseType) -> Unit,
     onToggle: () -> Unit,
     onVolume: (Float) -> Unit,
     onVolumeDone: () -> Unit,
-    onThemeMode: (ThemeMode) -> Unit,
+    onBack: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("NoiseLight") },
-                actions = { ThemeMenu(themeMode, onThemeMode) },
+                title = { Text("Sounds") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
             )
         },
         floatingActionButton = {
@@ -171,26 +158,6 @@ private fun NoiseTile(type: NoiseType, selected: Boolean, playing: Boolean, onCl
             Column {
                 Text(type.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(type.description, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ThemeMenu(mode: ThemeMode, onMode: (ThemeMode) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(mode.icon, contentDescription = "Theme: ${mode.label}")
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            ThemeMode.entries.forEach { m ->
-                DropdownMenuItem(
-                    text = { Text(m.label) },
-                    leadingIcon = { Icon(m.icon, contentDescription = null) },
-                    trailingIcon = { if (m == mode) Text("✓") },
-                    onClick = { onMode(m); open = false },
-                )
             }
         }
     }

@@ -1,23 +1,35 @@
 package io.github.noiselight
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.noiselight.data.Settings
+import io.github.noiselight.light.LightActivity
+import io.github.noiselight.ui.ColorPickerDialog
+import io.github.noiselight.ui.HomeScreen
+import io.github.noiselight.ui.SettingsActions
+import io.github.noiselight.ui.SettingsScreen
 import io.github.noiselight.ui.SoundScreen
 import io.github.noiselight.ui.theme.NoiseLightTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+private enum class Screen { HOME, SOUNDS, SETTINGS }
 
 class MainActivity : ComponentActivity() {
     private val notificationPermission =
@@ -27,33 +39,75 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as NoiseLightApp
+        val repo = app.settings
+        val player = app.player
 
         lifecycleScope.launch {
-            val saved = app.settings.settings.first()
-            app.player.restore(saved.noiseType, saved.volume)
+            val saved = repo.settings.first()
+            player.restore(saved.noiseType, saved.volume)
         }
 
         setContent {
-            val settings by app.settings.settings.collectAsStateWithLifecycle(Settings())
-            val state by app.player.state.collectAsStateWithLifecycle()
+            val settings by repo.settings.collectAsStateWithLifecycle(Settings())
+            val state by player.state.collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
+            var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+            var pickingColor by rememberSaveable { mutableStateOf(false) }
+
+            BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+
+            val toggleSound = {
+                if (!state.playing) askForNotifications()
+                player.toggle()
+            }
 
             NoiseLightTheme(settings.themeMode) {
-                SoundScreen(
-                    state = state,
-                    themeMode = settings.themeMode,
-                    onSelect = { type ->
-                        app.player.selectType(type)
-                        scope.launch { app.settings.setNoiseType(type) }
-                    },
-                    onToggle = {
-                        if (!state.playing) askForNotifications()
-                        app.player.toggle()
-                    },
-                    onVolume = app.player::setVolume,
-                    onVolumeDone = { scope.launch { app.settings.setVolume(app.player.state.value.volume) } },
-                    onThemeMode = { mode -> scope.launch { app.settings.setThemeMode(mode) } },
-                )
+                when (screen) {
+                    Screen.HOME -> HomeScreen(
+                        settings = settings,
+                        player = state,
+                        onLightMode = { m -> scope.launch { repo.setLightMode(m) } },
+                        onPickColor = { pickingColor = true },
+                        onTurnOn = { startActivity(Intent(this, LightActivity::class.java)) },
+                        onSettings = { screen = Screen.SETTINGS },
+                        onSounds = { screen = Screen.SOUNDS },
+                        onToggleSound = toggleSound,
+                    )
+                    Screen.SOUNDS -> SoundScreen(
+                        state = state,
+                        onSelect = { type ->
+                            player.selectType(type)
+                            scope.launch { repo.setNoiseType(type) }
+                        },
+                        onToggle = toggleSound,
+                        onVolume = player::setVolume,
+                        onVolumeDone = { scope.launch { repo.setVolume(player.state.value.volume) } },
+                        onBack = { screen = Screen.HOME },
+                    )
+                    Screen.SETTINGS -> SettingsScreen(
+                        settings = settings,
+                        actions = SettingsActions(
+                            onThemeMode = { v -> scope.launch { repo.setThemeMode(v) } },
+                            onClockEnabled = { v -> scope.launch { repo.setClockEnabled(v) } },
+                            onClockStyle = { v -> scope.launch { repo.setClockStyle(v) } },
+                            onClockFormat = { v -> scope.launch { repo.setClockFormat(v) } },
+                            onClockSize = { v -> scope.launch { repo.setClockSize(v) } },
+                            onCycleSpeed = { v -> scope.launch { repo.setCycleSpeed(v) } },
+                        ),
+                        onBack = { screen = Screen.HOME },
+                    )
+                }
+
+                if (pickingColor) {
+                    ColorPickerDialog(
+                        initial = settings.solidColor,
+                        onDismiss = { pickingColor = false },
+                        onPick = { c ->
+                            pickingColor = false
+                            scope.launch { repo.setSolidColor(c) }
+                        },
+                    )
+                }
             }
         }
     }
