@@ -19,7 +19,11 @@ import kotlin.math.tanh
  * Public methods are thread-safe; they post requests that the audio thread picks up
  * at the next buffer (~20 ms).
  */
-class NoiseEngine(private val sampleRate: Int = 48_000) {
+class NoiseEngine(
+    private val sampleRate: Int = 48_000,
+    /** Opens a bundled recording by asset path (for nature sounds). */
+    private val openClip: ((String) -> ClipLoad)? = null,
+) {
 
     private sealed interface Command {
         data class SetType(val generator: NoiseGenerator) : Command
@@ -88,7 +92,19 @@ class NoiseEngine(private val sampleRate: Int = 48_000) {
 
     private fun newGenerator(type: NoiseType): NoiseGenerator {
         val s = seed.updateAndGet { it * 6364136223846793005L + 1442695040888963407L }
-        return type.createLevelMatched(s, sampleRate)
+        val asset = type.asset
+        return if (asset != null) {
+            val open = requireNotNull(openClip) { "no clip loader" }
+            val load = runCatching { open(asset) }.recoverCatching { open(asset) }.getOrElse { e ->
+                android.util.Log.e("NoiseEngine", "couldn't load $asset", e)
+                return NoiseGenerator { 0f } // silence rather than crash the audio thread
+            }
+            val first = type.createFromClip(load.clip, s)
+            if (load.full == null) first
+            else ProgressiveSource(first, load.full, { full -> type.createFromClip(full, s xor 0x5bd1e995) }, sampleRate)
+        } else {
+            type.createLevelMatched(s, sampleRate)
+        }
     }
 
     /** Perceptual volume curve: slider position -> amplitude. */

@@ -10,19 +10,22 @@ A free, open-source night light and sound machine for Android. No ads, no tracki
 - Digital or analog clock overlay
 
 **Sound machine**
-- White, pink, brown, green and grey noise and a fan
-- Light rain, heavy rain, thunderstorm, ocean waves, stream, crickets and heartbeat
-- **Every sound is synthesized in real time**, so there's no loop to hear, and no audio files in the app
+- White, pink, brown, green and grey noise and a fan, **synthesized in real time**
+- Light rain, heavy rain, thunderstorm, ocean waves, stream, crickets and heartbeat, from public-domain field recordings ([credits](docs/SOUND_CREDITS.md))
+- No audible loop: noise never repeats, and recordings are never looped end to end (see below)
 - Keeps playing in the background with the screen off
 
 **Sleep timer**
 - Gently fades sound and light out instead of cutting off
 
-## Why synthesized noise?
+## No audible loop
 
-Most sound-machine apps play a short recording on repeat, and the ear picks up the repeat. NoiseLight generates every sound on the fly from a random-number generator: noise colors are shaped with filters, and nature sounds are built from randomly timed events (each raindrop, wave, thunder roll, chirp and heartbeat is unique). Nothing ever repeats.
+Most sound-machine apps play a short recording on repeat, and the ear picks up the repeat.
 
-To listen on a computer, render 30-second WAVs of every sound:
+- **Noise colors** are generated on the fly from a random-number generator and shaped with filters, so they never repeat.
+- **Nature sounds** use long recordings (2–6 minutes), but never loop them end to end: the player plays a 20–60 s stretch, then crossfades over 3 s to a random point elsewhere in the recording. Joins happen at quiet moments, match loudness, and stay on the beat for the heartbeat, so there's no fixed loop length to notice.
+
+To listen on a computer, render 90-second WAVs (needs ffmpeg for the recordings) of every sound:
 
 ```bash
 RENDER_SAMPLES_DIR=/tmp/noiselight ./gradlew testDebugUnitTest --tests '*RenderSamples*' --rerun

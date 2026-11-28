@@ -9,7 +9,7 @@ import kotlin.math.sqrt
  * whose period (2^64 − 1 samples, about 12 million years at 48 kHz) means the output
  * never repeats, so there is no loop seam to hear.
  */
-interface NoiseGenerator {
+fun interface NoiseGenerator {
     /** Next sample, roughly within [-1, 1]. */
     fun next(): Float
 }

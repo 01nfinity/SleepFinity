@@ -3,6 +3,7 @@ package io.github.noiselight.service
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import io.github.noiselight.audio.ClipDecoder
 import io.github.noiselight.audio.NoiseEngine
 import io.github.noiselight.audio.NoiseType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,7 @@ data class PlayerState(
  * keeps the process in the foreground while [PlayerState.playing] is true.
  */
 class PlayerController(private val appContext: Context) {
-    private val engine = NoiseEngine()
+    private val engine = NoiseEngine(48_000, ClipDecoder(appContext.assets, 48_000)::open)
     private val _state = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = _state.asStateFlow()
 

@@ -3,7 +3,8 @@ package io.github.noiselight.audio
 enum class SoundCategory(val label: String) { NOISE("Noise"), NATURE("Nature") }
 
 /**
- * Every sound NoiseLight can play. All are synthesized live and never loop.
+ * Every sound NoiseLight can play. Noise colors are synthesized live; nature sounds are
+ * public-domain recordings ([asset]) played by [SampleLoop], which never loops end to end.
  *
  * @param title full name for notifications and the home screen.
  * @param calibrationSeconds how much audio to measure when level-matching; longer for
@@ -18,6 +19,8 @@ enum class NoiseType(
     val category: SoundCategory,
     val calibrationSeconds: Int = 3,
     val trim: Float = 1f,
+    /** Bundled recording under assets/, for nature sounds. */
+    val asset: String? = null,
 ) {
     WHITE("White", "White noise", "Even hiss across all frequencies", SoundCategory.NOISE),
     PINK("Pink", "Pink noise", "Softer, like steady rain", SoundCategory.NOISE),
@@ -26,13 +29,13 @@ enum class NoiseType(
     GREY("Grey", "Grey noise", "Sounds equally loud at every pitch", SoundCategory.NOISE),
     FAN("Fan", "Fan", "A box fan on low", SoundCategory.NOISE),
 
-    LIGHT_RAIN("Light rain", "Light rain", "Gentle drops and soft patter", SoundCategory.NATURE, 6),
-    HEAVY_RAIN("Heavy rain", "Heavy rain", "A steady downpour", SoundCategory.NATURE, 6),
-    THUNDERSTORM("Thunderstorm", "Thunderstorm", "Rain with distant rolling thunder", SoundCategory.NATURE, 8),
-    OCEAN("Ocean", "Ocean waves", "Waves rolling in and washing out", SoundCategory.NATURE, 20),
-    STREAM("Stream", "Stream", "A babbling brook", SoundCategory.NATURE, 6),
-    CRICKETS("Crickets", "Crickets", "A quiet summer night", SoundCategory.NATURE, 8, trim = 0.6f),
-    HEARTBEAT("Heartbeat", "Heartbeat", "A calm, slow heartbeat", SoundCategory.NATURE, 8, trim = 0.85f);
+    LIGHT_RAIN("Light rain", "Light rain", "Soft rain on a greenhouse roof", SoundCategory.NATURE, asset = "sounds/light_rain.webm"),
+    HEAVY_RAIN("Heavy rain", "Heavy rain", "A steady downpour in the countryside", SoundCategory.NATURE, asset = "sounds/heavy_rain.webm"),
+    THUNDERSTORM("Thunderstorm", "Thunderstorm", "Rain with rolling thunder", SoundCategory.NATURE, asset = "sounds/thunderstorm.webm"),
+    OCEAN("Ocean", "Ocean waves", "Waves breaking on the shore", SoundCategory.NATURE, asset = "sounds/ocean.webm"),
+    STREAM("Stream", "Stream", "A small woodland stream", SoundCategory.NATURE, asset = "sounds/stream.webm"),
+    CRICKETS("Crickets", "Crickets", "A summer night by the woods", SoundCategory.NATURE, trim = 0.7f, asset = "sounds/crickets.webm"),
+    HEARTBEAT("Heartbeat", "Heartbeat", "A calm heartbeat, about 60 bpm", SoundCategory.NATURE, trim = 0.85f, asset = "sounds/heartbeat.webm");
 
     fun create(seed: Long, sampleRate: Int): NoiseGenerator = when (this) {
         WHITE -> WhiteNoise(seed)
@@ -41,13 +44,7 @@ enum class NoiseType(
         GREEN -> GreenNoise(seed, sampleRate)
         GREY -> GreyNoise(seed, sampleRate)
         FAN -> FanNoise(seed, sampleRate)
-        LIGHT_RAIN -> Rain(seed, sampleRate, heavy = false)
-        HEAVY_RAIN -> Rain(seed, sampleRate, heavy = true)
-        THUNDERSTORM -> Thunderstorm(seed, sampleRate)
-        OCEAN -> Ocean(seed, sampleRate)
-        STREAM -> Stream(seed, sampleRate)
-        CRICKETS -> Crickets(seed, sampleRate)
-        HEARTBEAT -> Heartbeat(seed, sampleRate)
+        else -> error("$this is a recording; play it with SampleLoop")
     }
 
     /**
@@ -56,6 +53,16 @@ enum class NoiseType(
      */
     fun createLevelMatched(seed: Long, sampleRate: Int): NoiseGenerator =
         LevelMatched({ s -> create(s, sampleRate) }, seed, TARGET_RMS * trim, sampleRate * calibrationSeconds)
+
+    /** A recording-based generator at the shared loudness level. */
+    fun createFromClip(clip: Clip, seed: Long): NoiseGenerator {
+        val loop = SampleLoop(clip, seed)
+        // Match loudness to the other sounds, but never push the recording's peaks past full scale.
+        val loudnessGain = if (clip.rms > 1e-6f) TARGET_RMS * trim / clip.rms else 1f
+        val headroomGain = if (clip.peak > 1e-6f) 0.95f / clip.peak else loudnessGain
+        val gain = minOf(loudnessGain, headroomGain)
+        return object : NoiseGenerator { override fun next() = loop.next() * gain }
+    }
 
     companion object {
         const val TARGET_RMS = 0.18f
