@@ -15,6 +15,7 @@ NoiseLight is a free, ad-free night light and sound machine for Android. This sp
 | Sounds | White, brown, light rain, heavy rain, thunderstorm, heartbeat; ocean and forest stream are $0.99 each | All free; see §3 |
 | Sound on/off | Speaker button on the home screen | Same, plus a volume slider |
 | On-light controls | Tap shows only a close (X) button; swipe does nothing | Swipe up/down = brightness, tap = control overlay (sound, timer, close) |
+| App theme | Dark only | System / Light / Dark setting |
 | Monetization | Full-screen ads, "Remove Ads" IAP, paid sounds | None. GPL-3.0, no ads, no tracking, no network permission |
 | Looping | Recorded white noise has an audible loop seam | Colored noise synthesized live; never loops |
 
@@ -23,7 +24,7 @@ NoiseLight is a free, ad-free night light and sound machine for Android. This sp
 1. **Home**: grid of light-mode tiles; a large "Turn on" button tinted with the current color; bottom row with Settings, Sound picker, and Sound on/off.
 2. **Light (full-screen, immersive)**: keeps the screen awake; shows the scene/color, an optional clock, and gesture controls. A tap shows the overlay, which auto-hides after 4 s.
 3. **Sound picker**: grid of sounds; the selected sound is highlighted; volume slider.
-4. **Settings**: clock (on/off, analog/digital, 12/24h, size), sleep timer (on/off, duration, fade length), color-cycle speed, default brightness, keep playing with screen off.
+4. **Settings**: theme (System / Light / Dark), clock (on/off, analog/digital, 12/24h, size), sleep timer (on/off, duration, fade length), color-cycle speed, default brightness, keep playing with screen off.
 
 ## 3. Sounds
 
@@ -46,7 +47,8 @@ Engine requirements:
 
 ## 4. Non-functional requirements
 
-- minSdk 26, targetSdk 35. Kotlin, Jetpack Compose, Material 3, dark theme only.
+- minSdk 26, targetSdk 35. Kotlin, Jetpack Compose, Material 3.
+- **Light and dark mode** for the app UI (home, sound picker, settings): a Theme setting with *System* (default), *Light*, *Dark*. Material You dynamic color on Android 12+, with a fixed NoiseLight palette as fallback. The full-screen light itself is unaffected (it always shows the chosen color/scene).
 - No `INTERNET` permission.
 - Settings persisted with DataStore.
 - Battery: light screen at low brightness; no wake locks beyond the screen-on flag and the media service.
@@ -54,7 +56,7 @@ Engine requirements:
 
 ## 5. Milestones
 
-1. **Audio engine**: synthesized noise + foreground service + volume/fade. *(Highest priority: the seamless-loop goal.)*
+1. **Audio engine**: synthesized noise + foreground service + volume/fade, with a basic sound screen and light/dark theme. *(Highest priority: the seamless-loop goal.)*
 2. Home + light screen with solid color, color cycle, digital/analog clock.
 3. Gestures (swipe-to-dim, tap overlay) + sleep timer with fade.
 4. Scenes (moon, candle, stars, water) as animations.

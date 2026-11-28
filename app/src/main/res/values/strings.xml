@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">NoiseLight</string>
+    <string name="channel_playback">Playback</string>
+    <string name="notification_title">Playing %1$s noise</string>
+    <string name="notification_text">Tap to open NoiseLight</string>
+    <string name="stop">Stop</string>
+</resources>
