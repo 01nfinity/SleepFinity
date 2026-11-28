@@ -29,6 +29,14 @@ Requires JDK 17 and the Android SDK (API 35).
 ./gradlew assembleDebug
 ```
 
+Run the unit tests with `./gradlew testDebugUnitTest`.
+
+To try the sleep-timer fade without waiting, debug builds accept a short timer from adb (here 30 s, fading over the last 12 s):
+
+```bash
+adb shell am start -n io.github.noiselight/.MainActivity --ei debug_timer_sec 30 --ei debug_fade_sec 12
+```
+
 ## License
 
 [GPL-3.0](LICENSE). You're free to use, study, change and share NoiseLight. Anything you distribute that's based on it must also be GPL-3.0 and include its source.

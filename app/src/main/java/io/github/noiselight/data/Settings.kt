@@ -38,9 +38,17 @@ data class Settings(
     val clockStyle: ClockStyle = ClockStyle.DIGITAL,
     val clockFormat: ClockFormat = ClockFormat.SYSTEM,
     val clockSize: ClockSize = ClockSize.MEDIUM,
+    /** Light level 0..1, set by swiping up/down on the light. */
+    val lightBrightness: Float = 0.6f,
+    /** Start the sleep timer automatically when the light or sound is turned on. */
+    val sleepTimerEnabled: Boolean = false,
+    val sleepTimerMinutes: Int = 60,
+    val sleepFadeMinutes: Int = 2,
 ) {
     companion object {
         const val DEFAULT_COLOR = 0xFFFF9A3C.toInt()
+        val TIMER_PRESETS_MIN = listOf(15, 30, 60, 120, 240, 480)
+        val FADE_PRESETS_MIN = listOf(1, 2, 5, 10)
     }
 }
 
@@ -61,6 +69,10 @@ class SettingsRepository(private val context: Context) {
         val clockStyle = stringPreferencesKey("clock_style")
         val clockFormat = stringPreferencesKey("clock_format")
         val clockSize = stringPreferencesKey("clock_size")
+        val lightBrightness = floatPreferencesKey("light_brightness")
+        val sleepEnabled = booleanPreferencesKey("sleep_enabled")
+        val sleepMinutes = intPreferencesKey("sleep_minutes")
+        val sleepFade = intPreferencesKey("sleep_fade_minutes")
     }
 
     private val d = Settings()
@@ -77,6 +89,10 @@ class SettingsRepository(private val context: Context) {
             clockStyle = p[Keys.clockStyle].toEnum(d.clockStyle),
             clockFormat = p[Keys.clockFormat].toEnum(d.clockFormat),
             clockSize = p[Keys.clockSize].toEnum(d.clockSize),
+            lightBrightness = p[Keys.lightBrightness] ?: d.lightBrightness,
+            sleepTimerEnabled = p[Keys.sleepEnabled] ?: d.sleepTimerEnabled,
+            sleepTimerMinutes = p[Keys.sleepMinutes] ?: d.sleepTimerMinutes,
+            sleepFadeMinutes = p[Keys.sleepFade] ?: d.sleepFadeMinutes,
         )
     }
 
@@ -90,4 +106,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setClockStyle(v: ClockStyle) = context.dataStore.edit { it[Keys.clockStyle] = v.name }
     suspend fun setClockFormat(v: ClockFormat) = context.dataStore.edit { it[Keys.clockFormat] = v.name }
     suspend fun setClockSize(v: ClockSize) = context.dataStore.edit { it[Keys.clockSize] = v.name }
+    suspend fun setLightBrightness(v: Float) = context.dataStore.edit { it[Keys.lightBrightness] = v }
+    suspend fun setSleepTimerEnabled(v: Boolean) = context.dataStore.edit { it[Keys.sleepEnabled] = v }
+    suspend fun setSleepTimerMinutes(v: Int) = context.dataStore.edit { it[Keys.sleepMinutes] = v }
+    suspend fun setSleepFadeMinutes(v: Int) = context.dataStore.edit { it[Keys.sleepFade] = v }
 }

@@ -47,6 +47,10 @@ class MainActivity : ComponentActivity() {
             player.restore(saved.noiseType, saved.volume)
         }
 
+        // Debug builds only: start a short timer from adb to test the fade, e.g.
+        // adb shell am start -n io.github.noiselight/.MainActivity --ei debug_timer_sec 20 --ei debug_fade_sec 10
+        handleDebugIntent(intent)
+
         setContent {
             val settings by repo.settings.collectAsStateWithLifecycle(Settings())
             val state by player.state.collectAsStateWithLifecycle()
@@ -58,7 +62,7 @@ class MainActivity : ComponentActivity() {
 
             val toggleSound = {
                 if (!state.playing) askForNotifications()
-                player.toggle()
+                app.toggleSound()
             }
 
             NoiseLightTheme(settings.themeMode) {
@@ -93,6 +97,9 @@ class MainActivity : ComponentActivity() {
                             onClockFormat = { v -> scope.launch { repo.setClockFormat(v) } },
                             onClockSize = { v -> scope.launch { repo.setClockSize(v) } },
                             onCycleSpeed = { v -> scope.launch { repo.setCycleSpeed(v) } },
+                            onSleepEnabled = { v -> scope.launch { repo.setSleepTimerEnabled(v) } },
+                            onSleepMinutes = { v -> scope.launch { repo.setSleepTimerMinutes(v) } },
+                            onSleepFade = { v -> scope.launch { repo.setSleepFadeMinutes(v) } },
                         ),
                         onBack = { screen = Screen.HOME },
                     )
@@ -110,6 +117,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleDebugIntent(intent)
+    }
+
+    private fun handleDebugIntent(intent: Intent) {
+        if (!BuildConfig.DEBUG || !intent.hasExtra("debug_timer_sec")) return
+        val sec = intent.getIntExtra("debug_timer_sec", 20)
+        val fade = intent.getIntExtra("debug_fade_sec", 10)
+        (application as NoiseLightApp).sleepTimer.start(sec * 1000L, fade * 1000L)
+        startActivity(Intent(this, LightActivity::class.java))
     }
 
     /** Android 13+: needed for the "playing" notification with its Stop button. */

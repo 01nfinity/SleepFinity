@@ -55,6 +55,7 @@ class PlaybackService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             player.stop()
+            (application as NoiseLightApp).cancelTimerIfIdle()
             return START_NOT_STICKY
         }
         ServiceCompat.startForeground(

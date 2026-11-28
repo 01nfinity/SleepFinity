@@ -44,6 +44,9 @@ class SettingsActions(
     val onClockFormat: (ClockFormat) -> Unit,
     val onClockSize: (ClockSize) -> Unit,
     val onCycleSpeed: (Float) -> Unit,
+    val onSleepEnabled: (Boolean) -> Unit,
+    val onSleepMinutes: (Int) -> Unit,
+    val onSleepFade: (Int) -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +88,29 @@ fun SettingsScreen(settings: Settings, actions: SettingsActions, onBack: () -> U
                 Label("Size")
                 Choice(ClockSize.entries, settings.clockSize, { it.label }, actions.onClockSize)
             }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Section("Sleep timer")
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text("Start automatically", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "When the light or sound turns on. You can also set a timer from the light's controls.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = settings.sleepTimerEnabled, onCheckedChange = actions.onSleepEnabled)
+            }
+            if (settings.sleepTimerEnabled) {
+                Label("Turn off after")
+                Choice(
+                    Settings.TIMER_PRESETS_MIN, settings.sleepTimerMinutes,
+                    { m -> if (m < 60) "${m}m" else "${m / 60}h" }, actions.onSleepMinutes,
+                )
+            }
+            Label("Fade out over the last")
+            Choice(Settings.FADE_PRESETS_MIN, settings.sleepFadeMinutes, { m -> "$m min" }, actions.onSleepFade)
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Section("Color cycle")

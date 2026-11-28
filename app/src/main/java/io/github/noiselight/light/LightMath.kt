@@ -104,6 +104,31 @@ object LightMath {
         }
 
     /**
+     * Screen backlight (0..1, for WindowManager.LayoutParams.screenBrightness) for a light
+     * [level] 0..1. Squared so the slider feels even to the eye.
+     */
+    fun windowBrightness(level: Float): Float {
+        val l = level.coerceIn(0f, 1f)
+        return 0.01f + 0.99f * l * l
+    }
+
+    /**
+     * How much to scale the light's color. Even at level 0 the color stays at 20%, so the
+     * lowest setting is a faint glow; the sleep-timer [fade] (1 → 0) takes it all the way to black.
+     */
+    fun colorScale(level: Float, fade: Float = 1f): Float =
+        (0.2f + 0.8f * level.coerceIn(0f, 1f)) * fade.coerceIn(0f, 1f)
+
+    fun scaleColor(color: Int, factor: Float): Int {
+        val f = factor.coerceIn(0f, 1f)
+        return argb(255, (red(color) * f).roundToInt(), (green(color) * f).roundToInt(), (blue(color) * f).roundToInt())
+    }
+
+    /** New level after a vertical drag of [dyPx] (negative = up = brighter) on a screen [heightPx] tall. */
+    fun dragLevel(level: Float, dyPx: Float, heightPx: Float): Float =
+        (level - dyPx / (heightPx * 0.7f)).coerceIn(0f, 1f)
+
+    /**
      * A small, slow position drift (in dp) based on the minute of the day,
      * so a clock shown all night doesn't burn into an OLED screen.
      */

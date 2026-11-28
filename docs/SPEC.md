@@ -58,7 +58,7 @@ Engine requirements:
 
 1. ✅ **Audio engine**: synthesized noise + foreground service + volume/fade, with a basic sound screen and light/dark theme. *(Highest priority: the seamless-loop goal.)*
 2. ✅ Home + light screen with solid color, color cycle, digital/analog clock.
-3. Gestures (swipe-to-dim, tap overlay) + sleep timer with fade.
+3. ✅ Gestures (swipe-to-dim, tap overlay) + sleep timer with fade.
 4. Scenes (moon, candle, stars, water) as animations.
 5. Recorded sounds with crossfade looping.
 6. Settings screen polish, icon, F-Droid / GitHub Releases.
